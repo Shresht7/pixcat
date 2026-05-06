@@ -69,18 +69,8 @@ fn render_unicode(img: image::DynamicImage, cols: u16) -> String {
 
             // TODO: Extract the ANSI stuff into a helper module
 
-            // Convert the RGBA pixel values to ANSI escape codes for foreground and background colors
-            let upper_color = format!(
-                "\x1b[38;2;{};{};{}m",
-                upper_pixel[0], upper_pixel[1], upper_pixel[2]
-            );
-            let lower_color = format!(
-                "\x1b[48;2;{};{};{}m",
-                lower_pixel[0], lower_pixel[1], lower_pixel[2]
-            );
-
-            // Append the combined ANSI escape codes and the Unicode character for the half block to the output string
-            s.push_str(&format!("{}{}▀", upper_color, lower_color));
+            let cell = format_cell(upper_pixel, lower_pixel);
+            s.push_str(&cell);
         }
 
         // Reset the ANSI escape codes after each row to prevent color bleeding
@@ -89,6 +79,24 @@ fn render_unicode(img: image::DynamicImage, cols: u16) -> String {
     }
 
     return s;
+}
+
+/// Formats a single terminal cell by combining the upper and lower pixel colorsinto ANSI escape codes
+/// along with the upper half block (▀) Unicode character to create a colored cell that represents two pixels (stacked vertically) of the image in the terminal.
+fn format_cell(upper_pixel: image::Rgba<u8>, lower_pixel: image::Rgba<u8>) -> String {
+    // Uses the ANSI foreground color with upper half block (▀) to set the color of the upper half of the cell
+    let upper_color = format!(
+        "\x1b[38;2;{};{};{}m",
+        upper_pixel[0], upper_pixel[1], upper_pixel[2]
+    );
+    // Uses the ANSI background color to set the color of the lower half of the cell
+    let lower_color = format!(
+        "\x1b[48;2;{};{};{}m",
+        lower_pixel[0], lower_pixel[1], lower_pixel[2]
+    );
+
+    // Append the combined ANSI escape codes and the Unicode character for the half block to the output string
+    format!("{}{}▀", upper_color, lower_color)
 }
 
 /// ANSI escape code to reset all attributes (colors, styles, etc.) to their defaults
