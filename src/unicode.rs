@@ -3,6 +3,10 @@ use image::GenericImageView;
 use crate::helpers;
 use crate::helpers::ansi;
 
+/// The Unicode character used to represent the upper half of a terminal cell,
+/// allowing us to effectively use two pixels per terminal cell for higher resolution image display in the terminal.
+const UPPER_HALF_BLOCK: char = '▀';
+
 /// Render the image as a string of Unicode characters (with ANSI color codes) that can be printed to the terminal to display the image.
 ///
 /// Uses the "upper half block" Unicode character (▀) to paint the "upper half" of a terminal cell with ANSI foreground color
@@ -49,5 +53,5 @@ fn format_cell(upper_pixel: image::Rgba<u8>, lower_pixel: image::Rgba<u8>) -> St
     // Uses the ANSI background color to set the color of the lower half of the cell
     let lower_color = ansi::bg_color(lower_pixel[0], lower_pixel[1], lower_pixel[2]);
     // Append the combined ANSI escape codes and the Unicode character for the half block to the output string
-    format!("{}{}▀", upper_color, lower_color)
+    format!("{}{}{}", upper_color, lower_color, UPPER_HALF_BLOCK)
 }
