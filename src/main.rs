@@ -1,3 +1,12 @@
+use clap::Parser;
+
+#[derive(Debug, Parser)]
+pub struct Args {
+    /// The path to the image file
+    file: std::path::PathBuf,
+}
+
 fn main() {
-    println!("Hello, world!");
+    let args = Args::parse();
+    println!("File path: {}", args.file.display());
 }
