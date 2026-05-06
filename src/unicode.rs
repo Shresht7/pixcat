@@ -2,6 +2,7 @@ use image::GenericImageView;
 
 use crate::helpers;
 use crate::helpers::ansi;
+use crate::helpers::colors;
 
 /// The Unicode character used to represent the upper half of a terminal cell,
 /// allowing us to effectively use two pixels per terminal cell for higher resolution image display in the terminal.
@@ -48,10 +49,19 @@ pub fn render(img: image::DynamicImage, cols: u16) -> String {
 /// Formats a single terminal cell by combining the upper and lower pixel colors into ANSI escape codes
 /// along with the upper half block (▀) Unicode character to create a colored cell that represents two pixels (stacked vertically) of the image in the terminal.
 fn format_cell(upper_pixel: image::Rgba<u8>, lower_pixel: image::Rgba<u8>) -> String {
+    // To handle transparency, we composite the pixel color onto a (black) background before rendering instead of simply dropping the alpha channel,
+    // which allows us to preserve the visual appearance of transparent pixels in the terminal output
+    // TODO: This should probably take into account the actual background color of the terminal instead of just assuming black
+    let terminal_background = [0, 0, 0];
+
     // Uses the ANSI foreground color with upper half block (▀) to set the color of the upper half of the cell
-    let upper_color = ansi::fg_color(upper_pixel[0], upper_pixel[1], upper_pixel[2]);
+    let upper_color = colors::composite(upper_pixel, terminal_background);
+    let upper_color = ansi::fg_color(upper_color[0], upper_color[1], upper_color[2]);
+
     // Uses the ANSI background color to set the color of the lower half of the cell
-    let lower_color = ansi::bg_color(lower_pixel[0], lower_pixel[1], lower_pixel[2]);
+    let lower_color = colors::composite(lower_pixel, terminal_background);
+    let lower_color = ansi::bg_color(lower_color[0], lower_color[1], lower_color[2]);
+
     // Append the combined ANSI escape codes and the Unicode character for the half block to the output string
     format!("{}{}{}", upper_color, lower_color, UPPER_HALF_BLOCK)
 }

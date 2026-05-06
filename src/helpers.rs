@@ -51,3 +51,19 @@ pub(crate) mod ansi {
         format!("\x1b[48;2;{};{};{}m", r, g, b)
     }
 }
+
+pub mod colors {
+    use image::Rgba;
+
+    /// Composites a foreground color (with alpha) over a background color to produce the resulting color that should be displayed in the terminal.
+    pub fn composite(color: Rgba<u8>, background: [u8; 3]) -> [u8; 3] {
+        let alpha = color[3] as f32 / 255.0;
+        let alpha_inverse = 1.0 - alpha;
+
+        [
+            (color[0] as f32 * alpha + background[0] as f32 * alpha_inverse) as u8,
+            (color[1] as f32 * alpha + background[1] as f32 * alpha_inverse) as u8,
+            (color[2] as f32 * alpha + background[2] as f32 * alpha_inverse) as u8,
+        ]
+    }
+}
