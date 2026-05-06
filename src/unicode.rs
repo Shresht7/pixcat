@@ -1,6 +1,7 @@
 use image::GenericImageView;
 
 use crate::helpers;
+use crate::helpers::ansi;
 
 /// Render the image as a string of Unicode characters (with ANSI color codes) that can be printed to the terminal to display the image.
 ///
@@ -33,7 +34,7 @@ pub fn render(img: image::DynamicImage, cols: u16) -> String {
         }
 
         // Reset the ANSI escape codes after each row to prevent color bleeding
-        s.push_str(ANSI_RESET);
+        s.push_str(ansi::RESET);
         s.push('\n');
     }
 
@@ -44,19 +45,9 @@ pub fn render(img: image::DynamicImage, cols: u16) -> String {
 /// along with the upper half block (▀) Unicode character to create a colored cell that represents two pixels (stacked vertically) of the image in the terminal.
 fn format_cell(upper_pixel: image::Rgba<u8>, lower_pixel: image::Rgba<u8>) -> String {
     // Uses the ANSI foreground color with upper half block (▀) to set the color of the upper half of the cell
-    let upper_color = format!(
-        "\x1b[38;2;{};{};{}m",
-        upper_pixel[0], upper_pixel[1], upper_pixel[2]
-    );
+    let upper_color = ansi::fg_color(upper_pixel[0], upper_pixel[1], upper_pixel[2]);
     // Uses the ANSI background color to set the color of the lower half of the cell
-    let lower_color = format!(
-        "\x1b[48;2;{};{};{}m",
-        lower_pixel[0], lower_pixel[1], lower_pixel[2]
-    );
-
+    let lower_color = ansi::bg_color(lower_pixel[0], lower_pixel[1], lower_pixel[2]);
     // Append the combined ANSI escape codes and the Unicode character for the half block to the output string
     format!("{}{}▀", upper_color, lower_color)
 }
-
-/// ANSI escape code to reset all attributes (colors, styles, etc.) to their defaults
-const ANSI_RESET: &str = "\x1b[0m";

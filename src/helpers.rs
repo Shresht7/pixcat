@@ -35,3 +35,19 @@ pub fn resize_img_for_terminal(img: &DynamicImage, target_width: u32) -> Dynamic
     // Resize the image to fit within the terminal width while maintaining the aspect ratio
     img.resize_exact(target_width, target_height, FilterType::Lanczos3)
 }
+
+/// Helper module for generating ANSI escape codes
+pub(crate) mod ansi {
+    /// ANSI escape code to reset all attributes (colors, styles, etc.) to their defaults
+    pub(crate) const RESET: &str = "\x1b[0m";
+
+    /// Generates an ANSI escape code for setting the foreground color using RGB values.
+    pub(crate) fn fg_color(r: u8, g: u8, b: u8) -> String {
+        format!("\x1b[38;2;{};{};{}m", r, g, b)
+    }
+
+    /// Generates an ANSI escape code for setting the background color using RGB values.
+    pub(crate) fn bg_color(r: u8, g: u8, b: u8) -> String {
+        format!("\x1b[48;2;{};{};{}m", r, g, b)
+    }
+}
