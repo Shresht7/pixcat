@@ -3,9 +3,8 @@
 use anyhow::Context;
 use clap::Parser;
 
-mod ascii;
 mod helpers;
-mod unicode;
+mod renderer;
 
 /// Represents the command-line arguments for the application, parsed using the [`clap`] crate.
 #[derive(Debug, Parser)]
@@ -62,11 +61,11 @@ fn run(args: &Args) -> anyhow::Result<()> {
     };
     match renderer {
         "unicode" => {
-            let s = unicode::render(img, cols);
+            let s = renderer::unicode::render(img, cols);
             println!("{s}");
         }
         "ascii" => {
-            let s = ascii::render(img, cols);
+            let s = renderer::ascii::render(img, cols);
             println!("{s}");
         }
         _ => {
