@@ -16,8 +16,13 @@ const UPPER_HALF_BLOCK: char = '▀';
 pub fn render(img: image::DynamicImage, cols: u16) -> String {
     let mut s = String::new();
 
+    // A factor to adjust the height of the image to account for the fact that terminal characters are typically twice as tall as they are wide.
+    // Normally, you would set this to 0.5 to maintain the aspect ratio of the original image when rendered in the terminal, but since we're using half-block characters,
+    // the math works out such that we don't need any additional height adjustment.
+    const HEIGHT_ADJUSTMENT_FACTOR: f32 = 1.0;
+
     // Resize the image to fit within the terminal width while maintaining the aspect ratio
-    let img = helpers::resize_img_for_terminal(&img, cols as u32);
+    let img = helpers::resize_image_for_terminal(&img, cols, HEIGHT_ADJUSTMENT_FACTOR);
 
     // Get the dimensions of the resized image
     let (width, height) = img.dimensions();
