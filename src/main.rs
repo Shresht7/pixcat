@@ -1,13 +1,24 @@
+#![doc = include_str!("../README.md")]
+
 use anyhow::Context;
 use clap::Parser;
 
 mod helpers;
 mod unicode;
 
+/// Represents the command-line arguments for the application, parsed using the [`clap`] crate.
 #[derive(Debug, Parser)]
 pub struct Args {
     /// The path to the image file
     file: std::path::PathBuf,
+
+    /// Whether to render the image as Unicode
+    #[arg(short, long, group = "renderer")]
+    unicode: bool,
+
+    /// Whether to render the image as ASCII art
+    #[arg(short, long, group = "renderer")]
+    ascii: bool,
 }
 
 /// The main entrypoint of the application
@@ -37,8 +48,22 @@ fn run(args: &Args) -> anyhow::Result<()> {
     let (cols, _) = helpers::terminal_size()?;
 
     // Render the image as requested
-    let s = unicode::render(img, cols);
-    println!("{s}");
-
+    let renderer = match args.ascii {
+        true => "ascii",
+        false => "unicode",
+    };
+    match renderer {
+        "unicode" => {
+            let s = unicode::render(img, cols);
+            println!("{s}");
+        }
+        "ascii" => {
+            todo!("Render the image as ASCII art");
+        }
+        _ => {
+            eprintln!("Unknown renderer: {}", renderer);
+            std::process::exit(1);
+        }
+    }
     Ok(())
 }
