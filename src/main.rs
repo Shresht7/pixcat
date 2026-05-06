@@ -13,6 +13,10 @@ pub struct Args {
     /// The path to the image file
     file: std::path::PathBuf,
 
+    /// The width of the rendered image in characters (optional)
+    #[arg(short, long)]
+    width: Option<usize>,
+
     /// Whether to render the image as Unicode
     #[arg(short, long, group = "renderer")]
     unicode: bool,
@@ -47,6 +51,9 @@ fn run(args: &Args) -> anyhow::Result<()> {
 
     // Retrieve the terminal size
     let (cols, _) = helpers::terminal_size()?;
+
+    // Determine the width of the rendered image, using the provided width or the terminal width
+    let cols = args.width.unwrap_or(cols as usize) as u16;
 
     // Render the image as requested
     let renderer = match args.ascii {
