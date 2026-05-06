@@ -2,6 +2,8 @@ use anyhow::Context;
 use clap::Parser;
 use image::GenericImageView;
 
+mod helpers;
+
 #[derive(Debug, Parser)]
 pub struct Args {
     /// The path to the image file
@@ -31,9 +33,24 @@ fn run(args: &Args) -> anyhow::Result<()> {
     let img =
         image::open(&args.file).context(format!("failed to open image {}", args.file.display()))?;
 
-    // Do something with the image (for now)
-    let (width, height) = img.dimensions();
-    println!("Image dimensions: {}x{}", width, height);
+    // Retrieve the terminal size
+    let (cols, _) = helpers::terminal_size()?;
+
+    // Render the image as requested
+    let s = render_unicode(img, cols);
+    println!("{s}");
 
     Ok(())
+}
+
+/// Render the image as a string of Unicode characters that can be printed to the terminal.
+fn render_unicode(img: image::DynamicImage, cols: u16) -> String {
+    let mut s = String::new();
+
+    let img = helpers::resize_img_for_terminal(&img, cols as u32);
+
+    let (width, height) = img.dimensions();
+    s.push_str(&format!("{}x{}\n", width, height));
+
+    return s;
 }
