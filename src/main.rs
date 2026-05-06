@@ -3,6 +3,7 @@
 use anyhow::Context;
 use clap::Parser;
 
+mod ascii;
 mod helpers;
 mod unicode;
 
@@ -58,7 +59,8 @@ fn run(args: &Args) -> anyhow::Result<()> {
             println!("{s}");
         }
         "ascii" => {
-            todo!("Render the image as ASCII art");
+            let s = ascii::render(img, cols);
+            println!("{s}");
         }
         _ => {
             eprintln!("Unknown renderer: {}", renderer);
