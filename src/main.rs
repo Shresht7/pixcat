@@ -17,7 +17,7 @@ pub struct Args {
 
     /// The width of the rendered image in characters (optional. defaults to the terminal width)
     #[arg(short, long)]
-    width: Option<usize>,
+    width: Option<u16>,
 
     /// Whether to render the image as Unicode
     #[arg(short, long, group = "renderer")]
@@ -55,7 +55,7 @@ fn run(args: &Args) -> anyhow::Result<()> {
     let (cols, _) = helpers::terminal_size()?;
 
     // Determine the width of the rendered image, using the provided width or the terminal width
-    let cols = args.width.unwrap_or(cols as usize) as u16;
+    let cols = args.width.unwrap_or(cols);
 
     // Render the image as requested
     let renderer = match args.ascii {
