@@ -2,6 +2,7 @@ use image::{DynamicImage, GenericImageView, Rgba};
 
 use crate::helpers::{self, ansi};
 
+#[derive(Debug, Clone)]
 pub struct AsciiRenderer;
 
 const GRADIENT: [char; 10] = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'];

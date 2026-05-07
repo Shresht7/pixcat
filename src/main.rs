@@ -19,13 +19,9 @@ pub struct Args {
     #[arg(short, long)]
     width: Option<u16>,
 
-    /// Whether to render the image as Unicode
-    #[arg(short, long, group = "renderer")]
-    unicode: bool,
-
-    /// Whether to render the image as ASCII art
-    #[arg(short, long, group = "renderer")]
-    ascii: bool,
+    /// The renderer to use to render the image onto the terminal.
+    #[arg(short, long, default_value_t = Renderer::Unicode)]
+    renderer: Renderer,
 }
 
 /// The main entrypoint of the application
@@ -58,11 +54,7 @@ fn run(args: &Args) -> anyhow::Result<()> {
     let cols = args.width.unwrap_or(cols);
 
     // Render the image as requested
-    let renderer = match args.ascii {
-        true => Renderer::Ascii(renderer::ascii::AsciiRenderer),
-        false => Renderer::Unicode(renderer::unicode::UnicodeRenderer),
-    };
-    let output = renderer.render(&img, cols);
+    let output = args.renderer.render(&img, cols);
     println!("{output}");
 
     Ok(())

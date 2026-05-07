@@ -6,6 +6,7 @@ use crate::helpers::colors;
 
 /// A renderer that converts an image into a string of Unicode characters
 /// (with ANSI color codes) that can be printed to the terminal to display the image.
+#[derive(Debug, Clone)]
 pub struct UnicodeRenderer;
 
 /// The Unicode character used to represent the upper half of a terminal cell,
