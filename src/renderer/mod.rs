@@ -1,4 +1,5 @@
 pub mod ascii;
+pub mod kitty;
 pub mod unicode;
 
 /// A trait that defines the interface for rendering an image on the terminal.
@@ -12,6 +13,7 @@ pub(crate) enum Renderer {
     Auto,
     Unicode,
     Ascii,
+    Kitty,
 }
 
 impl TerminalImageRenderer for Renderer {
@@ -22,6 +24,7 @@ impl TerminalImageRenderer for Renderer {
             }
             Renderer::Unicode => unicode::UnicodeRenderer.render(img, width),
             Renderer::Ascii => ascii::AsciiRenderer.render(img, width),
+            Renderer::Kitty => kitty::KittyRenderer.render(img, width),
         }
     }
 }
@@ -32,6 +35,7 @@ impl std::fmt::Display for Renderer {
             Renderer::Auto => write!(f, "auto"),
             Renderer::Unicode => write!(f, "unicode"),
             Renderer::Ascii => write!(f, "ascii"),
+            Renderer::Kitty => write!(f, "kitty"),
         }
     }
 }
