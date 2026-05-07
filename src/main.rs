@@ -3,6 +3,8 @@
 use anyhow::Context;
 use clap::Parser;
 
+use crate::renderer::{Renderer, TerminalImageRenderer};
+
 mod helpers;
 mod renderer;
 
@@ -57,22 +59,11 @@ fn run(args: &Args) -> anyhow::Result<()> {
 
     // Render the image as requested
     let renderer = match args.ascii {
-        true => "ascii",
-        false => "unicode",
+        true => Renderer::Ascii(renderer::ascii::AsciiRenderer),
+        false => Renderer::Unicode(renderer::unicode::UnicodeRenderer),
     };
-    match renderer {
-        "unicode" => {
-            let s = renderer::unicode::render(img, cols);
-            println!("{s}");
-        }
-        "ascii" => {
-            let s = renderer::ascii::render(img, cols);
-            println!("{s}");
-        }
-        _ => {
-            eprintln!("Unknown renderer: {}", renderer);
-            std::process::exit(1);
-        }
-    }
+    let output = renderer.render(&img, cols);
+    println!("{output}");
+
     Ok(())
 }
