@@ -13,7 +13,7 @@ pub struct Args {
     /// The path to the image file
     file: std::path::PathBuf,
 
-    /// The width of the rendered image in characters (optional)
+    /// The width of the rendered image in characters (optional. defaults to the terminal width)
     #[arg(short, long)]
     width: Option<usize>,
 
