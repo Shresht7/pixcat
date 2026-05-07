@@ -8,6 +8,7 @@ mod renderer;
 
 /// Represents the command-line arguments for the application, parsed using the [`clap`] crate.
 #[derive(Debug, Parser)]
+#[command(version, about, long_about = None)]
 pub struct Args {
     /// The path to the image file
     file: std::path::PathBuf,
