@@ -26,11 +26,12 @@ impl super::TerminalImageRenderer for KittyRenderer {
         let raw: Vec<u8> = img.pixels().flat_map(|(_, _, px)| px.0).collect();
 
         // Encode the raw bytes in base64
-        let encoded = encode(&raw);
+        let encoded = helpers::base64::encode(&raw);
 
         // Chunk the encoded string into pieces of at most 4096 bytes (the maximum size of a single chunk in the Kitty graphics protocol)
         const CHUNK_SIZE: usize = 4096;
         let chunks: Vec<&str> = encoded
+            .as_bytes()
             .chunks(CHUNK_SIZE)
             .map(|chunk| std::str::from_utf8(chunk).unwrap())
             .collect();
@@ -54,8 +55,4 @@ impl super::TerminalImageRenderer for KittyRenderer {
 
         return s;
     }
-}
-
-fn encode(bytes: &[u8]) -> Vec<u8> {
-    todo!("Encode the bytes in base64")
 }
