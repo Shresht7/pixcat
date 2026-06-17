@@ -1,4 +1,5 @@
-use image::Rgba;
+use color_quant::NeuQuant;
+use image::{DynamicImage, GenericImageView, Rgba};
 
 /// Composites a foreground color (with alpha) over a background color to produce the resulting color that should be displayed in the terminal.
 pub fn composite(color: Rgba<u8>, background: [u8; 3]) -> [u8; 3] {
@@ -63,5 +64,69 @@ pub(crate) fn compute_perceived_brightness(luminance: f32) -> f32 {
         luminance * 903.3
     } else {
         luminance.powf(1.0 / 3.0) * 116.0 - 16.0
+    }
+}
+
+/// Represents a quantized image, which is an image that has been reduced to a limited number of colors.
+pub struct QuantizedImage {
+    /// The palette of colors used in the quantized image, represented as a vector of RGB triplets.
+    pub palette: Vec<[u8; 3]>,
+    /// The indices of the colors in the palette for each pixel in the quantized image, represented as a 2D vector of u8 values.
+    pub indices: Vec<Vec<u8>>,
+    /// The width of the quantized image in pixels.
+    pub width: u32,
+    /// The height of the quantized image in pixels.
+    pub height: u32,
+}
+
+/// Quantizes an image to a limited number of colors using the [`NeuQuant`] algorithm.
+///
+/// # Arguments
+///
+/// - `img`: A reference to the image to be quantized, represented as a [`DynamicImage`].
+/// - `sample_factor`: The sampling factor to use for the quantization process. A higher value will result in a faster quantization process but may produce a less accurate palette of colors. 1 - best quality (examine every pixel), 10 - good (examine every 10th pixel), 30 - fast (examine every 30th pixel)
+/// - `max_colors`: The maximum number of colors to use in the quantized image.
+///
+/// # Returns
+/// A [`QuantizedImage`] struct containing the palette of colors, the indices of the colors for each pixel, and the dimensions of the quantized image.
+pub(crate) fn quantize(
+    img: &DynamicImage,
+    sample_factor: i32,
+    max_colors: usize,
+) -> QuantizedImage {
+    let (width, height) = img.dimensions();
+
+    // NeuQuant expects a flat array of RGB values, so we need to flatten the image color pixels (px: [r, g, b, a]) into a single vector of u8 values.
+    let flat: Vec<u8> = img.pixels().flat_map(|(_, _, px)| px.0).collect();
+
+    // NeuQuant is a neural network color quantizer
+    let nq = NeuQuant::new(sample_factor, max_colors, &flat);
+
+    // For every pixel, find the closest color in the quantized palette and store the index of that color in a 2D vector.
+    // indices[y][x] = index of the color in the palette for pixel (x, y)
+    let indices = (0..height)
+        .map(|y| {
+            (0..width)
+                .map(|x| {
+                    let px = img.get_pixel(x, y);
+                    nq.index_of(&px.0) as u8
+                })
+                .collect()
+        })
+        .collect();
+
+    // The color map returned by NeuQuant is a flat array of RGB values, so we need to convert it into a vector of RGB triplets.
+    // We drop the alpha channel ([i * 4 + 3]) since Sixel does not support transparency
+    let color_map = nq.color_map_rgba();
+    let palette = (0..max_colors)
+        .map(|i| [color_map[i * 4], color_map[i * 4 + 1], color_map[i * 4 + 2]])
+        .collect();
+
+    // Return the quantized image as a struct containing the palette, indices, and dimensions.
+    QuantizedImage {
+        palette,
+        indices,
+        width,
+        height,
     }
 }
