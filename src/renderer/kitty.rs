@@ -2,6 +2,17 @@ use image::GenericImageView;
 
 use crate::helpers;
 
+// Note: This is a minimal implementation  as of now
+
+// Application Programming Command (APC): <ESC>_G<control_data>;<payload><ESC>\
+
+// Control Data Parameters:
+// a=T: transmit and display the image immediately
+// f=32: 32 bits per pixel (RGBA) | 24 bits per pixel (RGB) | 100 for PNG
+// s=<width>: width of the image in pixels (first chunk only)
+// v=<height>: height of the image in pixels (first chunk only)
+// m=<more>: 1 if there are more chunks to follow, 0 if this is the last chunk
+
 /// https://sw.kovidgoyal.net/kitty/graphics-protocol/
 pub struct KittyRenderer;
 
