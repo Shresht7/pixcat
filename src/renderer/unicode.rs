@@ -54,7 +54,7 @@ impl super::TerminalImageRenderer for UnicodeRenderer {
             s.push('\n');
         }
 
-        return s;
+        s
     }
 }
 

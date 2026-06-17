@@ -64,6 +64,6 @@ impl super::TerminalImageRenderer for KittyRenderer {
         }
         s.push('\n'); // Add a newline at the end to ensure the image is displayed immediately
 
-        return s;
+        s
     }
 }

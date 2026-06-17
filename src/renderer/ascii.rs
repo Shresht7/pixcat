@@ -21,7 +21,7 @@ impl super::TerminalImageRenderer for AsciiRenderer {
         const HEIGHT_ADJUSTMENT_FACTOR: f32 = 0.5;
 
         // Resize the image to fit within the terminal width while maintaining the aspect ratio
-        let img = helpers::resize_image_for_terminal(&img, cols, HEIGHT_ADJUSTMENT_FACTOR);
+        let img = helpers::resize_image_for_terminal(img, cols, HEIGHT_ADJUSTMENT_FACTOR);
 
         // Get the dimensions of the resized image
         let (width, height) = img.dimensions();
@@ -37,7 +37,7 @@ impl super::TerminalImageRenderer for AsciiRenderer {
             s.push_str(ansi::RESET); // Reset ANSI escape codes at the end of each line to prevent color bleeding
         }
 
-        return s;
+        s
     }
 }
 

@@ -9,12 +9,3 @@ clap = { version = "4.6.1", features = ["derive"] }
 color_quant = "2.0.0"
 crossterm = "0.29.0"
 image = "0.25.10"
-
-[lints.rust]
-missing_docs = "warn"
-
-[lints.clippy]
-pedantic = "warn"
-missing_docs_in_private_items = "warn"
-missing_errors_doc = "warn"
-missing_panics_doc = "warn"
