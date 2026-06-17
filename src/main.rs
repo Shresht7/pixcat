@@ -20,7 +20,7 @@ pub struct Args {
     width: Option<u16>,
 
     /// The renderer to use to render the image onto the terminal.
-    #[arg(short, long, default_value_t = Renderer::Unicode)]
+    #[arg(short, long, default_value_t = Renderer::Auto)]
     renderer: Renderer,
 }
 
